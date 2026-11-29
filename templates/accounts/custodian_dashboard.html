@@ -127,7 +127,7 @@
                                 </td>
                                 <td class="py-4 px-6 text-xs text-slate-600 max-w-xs line-clamp-2">{{ req.purpose }}</td>
                                 <td class="py-4 px-6 text-right space-x-2">
-                                    <form method="post" action="{% url 'custodian_approve' pk=req.pk %}" class="inline">
+                                    <form method="post" action="{% url 'custodian_approve' pk=req.pk %}" class="inline" onsubmit="return confirm('Approve this student reservation request?');">
                                         {% csrf_token %}
                                         <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
                                             <i class="fa-solid fa-check mr-1"></i> Approve

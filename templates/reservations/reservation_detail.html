@@ -165,7 +165,7 @@
                     <!-- Custodian workflow controls -->
                     {% if user.is_custodian_user %}
                         {% if reservation.status == 'PENDING' %}
-                            <form method="post" action="{% url 'custodian_approve' pk=reservation.pk %}" class="inline">
+                            <form method="post" action="{% url 'custodian_approve' pk=reservation.pk %}" class="inline" onsubmit="return confirm('Approve this borrowing reservation request?');">
                                 {% csrf_token %}
                                 <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow transition">
                                     <i class="fa-solid fa-check mr-1"></i> Approve Request
@@ -175,7 +175,7 @@
                                 Reject
                             </a>
                         {% elif reservation.status == 'APPROVED' %}
-                            <form method="post" action="{% url 'custodian_issue' pk=reservation.pk %}" class="inline">
+                            <form method="post" action="{% url 'custodian_issue' pk=reservation.pk %}" class="inline" onsubmit="return confirm('Confirm hardware handover to student? This will decrement available stock in inventory.');">
                                 {% csrf_token %}
                                 <button type="submit" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow transition">
                                     <i class="fa-solid fa-hand-holding-hand mr-1"></i> Handover Hardware (Issue Loan)

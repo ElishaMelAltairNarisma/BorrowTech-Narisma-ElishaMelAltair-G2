@@ -109,7 +109,7 @@
                                     </a>
 
                                     {% if req.status == 'PENDING' %}
-                                        <form method="post" action="{% url 'custodian_approve' pk=req.pk %}" class="inline">
+                                        <form method="post" action="{% url 'custodian_approve' pk=req.pk %}" class="inline" onsubmit="return confirm('Approve this borrowing reservation request?');">
                                             {% csrf_token %}
                                             <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
                                                 Approve
@@ -119,7 +119,7 @@
                                             Reject
                                         </a>
                                     {% elif req.status == 'APPROVED' %}
-                                        <form method="post" action="{% url 'custodian_issue' pk=req.pk %}" class="inline">
+                                        <form method="post" action="{% url 'custodian_issue' pk=req.pk %}" class="inline" onsubmit="return confirm('Confirm equipment handover to student? This will deduct the item from available inventory.');">
                                             {% csrf_token %}
                                             <button type="submit" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-sm transition">
                                                 Handover
