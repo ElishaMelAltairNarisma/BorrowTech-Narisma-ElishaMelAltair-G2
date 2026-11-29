@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}404 - Laboratory Asset or Page Not Found - BorrowTech{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-12 text-center">
+    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xl p-8 sm:p-12 space-y-6">
+        <div class="w-20 h-20 rounded-3xl bg-amber-50 border border-amber-200/60 text-amber-600 mx-auto flex items-center justify-center text-4xl shadow-inner">
+            <i class="fa-solid fa-compass-drafting"></i>
+        </div>
+
+        <div>
+            <span class="text-xs font-mono font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200 uppercase tracking-widest">
+                Error 404 &bull; Page Not Found
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-3">
+                Laboratory Asset or Page Not Found
+            </h1>
+            <p class="text-sm text-slate-600 mt-2 max-w-md mx-auto leading-relaxed">
+                The requested URL, equipment record, or reservation code does not exist or may have been archived by the lab custodian.
+            </p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500 max-w-sm mx-auto space-y-1 text-left">
+            <div><i class="fa-solid fa-circle-info text-blue-500 mr-1.5"></i> Check the tracking code or equipment URL for typos.</div>
+            <div><i class="fa-solid fa-boxes-packing text-purple-500 mr-1.5"></i> Browse the live equipment catalog to locate active gear.</div>
+        </div>
+
+        <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+            <a href="{% url 'home' %}" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
+                <i class="fa-solid fa-house"></i> Return Home
+            </a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard_redirect' %}" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition">
+                    Open My Dashboard
+                </a>
+                <a href="{% url 'equipment_list' %}" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                    Browse Catalog
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
