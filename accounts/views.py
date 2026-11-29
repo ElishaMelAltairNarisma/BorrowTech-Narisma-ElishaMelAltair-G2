@@ -231,3 +231,13 @@ def change_password_view(request):
         form = PasswordChangeForm(request.user)
 
     return render(request, 'accounts/change_password.html', {'form': form})
+
+
+def custom_page_not_found_view(request, exception=None):
+    """Custom 404 handler for missing laboratory assets or invalid URLs."""
+    return render(request, '404.html', status=404)
+
+
+def custom_server_error_view(request):
+    """Custom 500 handler for unexpected exceptions."""
+    return render(request, '500.html', status=500)

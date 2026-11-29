@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from django.core.exceptions import PermissionDenied
 from django.utils import timezone
 from django.db import transaction
@@ -209,8 +210,12 @@ def custodian_queue_view(request):
 
 
 @custodian_required
+@require_POST
 def custodian_approve_view(request, pk):
-    """Custodian approves a pending reservation request."""
+    """
+    Custodian approves a pending reservation request.
+    Strictly enforced as POST-only action with CSRF protection.
+    """
     reservation = get_object_or_404(BorrowReservation, pk=pk)
 
     if reservation.status != BorrowReservation.Status.PENDING:
@@ -252,27 +257,30 @@ def custodian_reject_view(request, pk):
 
 
 @custodian_required
+@require_POST
 def custodian_issue_view(request, pk):
     """
     Hardware Handover (Status -> ISSUED):
     - Custodian physically hands over equipment to the student.
-    - Atomically decrements equipment available_quantity.
+    - Wrapped in transaction.atomic() with select_for_update() row-locking to prevent negative stock and race conditions.
+    - Strictly enforced as POST-only action with CSRF protection.
     """
-    reservation = get_object_or_404(BorrowReservation.objects.select_related('equipment'), pk=pk)
-
-    if reservation.status != BorrowReservation.Status.APPROVED:
-        messages.warning(request, "Only approved reservations can be issued for loan.")
-        return redirect('custodian_queue')
-
-    equipment = reservation.equipment
-    if equipment.available_quantity < reservation.quantity:
-        messages.error(
-            request,
-            f"Cannot issue: Only {equipment.available_quantity} unit(s) available in stock."
-        )
-        return redirect('custodian_queue')
-
     with transaction.atomic():
+        reservation = get_object_or_404(BorrowReservation, pk=pk)
+
+        if reservation.status != BorrowReservation.Status.APPROVED:
+            messages.warning(request, "Only approved reservations can be issued for loan.")
+            return redirect('custodian_queue')
+
+        # Lock equipment record to avoid concurrent double checkout
+        equipment = Equipment.objects.select_for_update().get(pk=reservation.equipment_id)
+        if equipment.available_quantity < reservation.quantity:
+            messages.error(
+                request,
+                f"Cannot issue: Only {equipment.available_quantity} unit(s) available in stock."
+            )
+            return redirect('custodian_queue')
+
         equipment.available_quantity -= reservation.quantity
         equipment.save()
         reservation.status = BorrowReservation.Status.ISSUED
@@ -292,7 +300,7 @@ def custodian_return_view(request, pk):
     Return Processing & Inspection (Status -> RETURNED):
     - Student returns hardware to laboratory counter.
     - Custodian inspects condition and records audit notes.
-    - Atomically increments equipment available_quantity.
+    - Atomically increments equipment available_quantity with row-level locking.
     """
     reservation = get_object_or_404(BorrowReservation.objects.select_related('equipment'), pk=pk)
 
@@ -307,22 +315,24 @@ def custodian_return_view(request, pk):
             remarks = form.cleaned_data['custodian_remarks']
 
             with transaction.atomic():
-                equipment = reservation.equipment
-                equipment.available_quantity += reservation.quantity
+                # Re-fetch reservation and equipment with row lock
+                res = BorrowReservation.objects.select_for_update().get(pk=pk)
+                equipment = Equipment.objects.select_for_update().get(pk=res.equipment_id)
+                equipment.available_quantity += res.quantity
                 if condition == BorrowReservation.Condition.DAMAGED:
                     equipment.condition = Equipment.Condition.NEEDS_MAINTENANCE
                 equipment.save()
 
-                reservation.status = BorrowReservation.Status.RETURNED
-                reservation.return_condition = condition
-                reservation.custodian_remarks = remarks
-                reservation.inspected_by = request.user
-                reservation.actual_return_date = timezone.now()
-                reservation.save()
+                res.status = BorrowReservation.Status.RETURNED
+                res.return_condition = condition
+                res.custodian_remarks = remarks
+                res.inspected_by = request.user
+                res.actual_return_date = timezone.now()
+                res.save()
 
             messages.success(
                 request,
-                f"Equipment returned successfully. Condition recorded: '{reservation.get_return_condition_display()}'. "
+                f"Equipment returned successfully. Condition recorded: '{res.get_return_condition_display()}'. "
                 f"Inventory restored ({equipment.available_quantity} available)."
             )
             return redirect('custodian_queue')

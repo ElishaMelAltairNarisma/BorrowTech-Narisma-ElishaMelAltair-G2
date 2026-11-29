@@ -103,6 +103,26 @@ class BorrowReservationCreateForm(forms.ModelForm):
                     'Borrowing period cannot exceed the 7-day maximum laboratory loan policy.'
                 )
 
+        # Business Rule 5: Prevent double booking of identical equipment
+        if self.user and equipment:
+            existing_active = BorrowReservation.objects.filter(
+                borrower=self.user,
+                equipment=equipment,
+                status__in=[
+                    BorrowReservation.Status.PENDING,
+                    BorrowReservation.Status.APPROVED,
+                    BorrowReservation.Status.ISSUED,
+                ]
+            )
+            if self.instance and self.instance.pk:
+                existing_active = existing_active.exclude(pk=self.instance.pk)
+            if existing_active.exists():
+                self.add_error(
+                    'equipment',
+                    f"Duplicate request: You already have an active or pending reservation for '{equipment.name}'. "
+                    "Please return or clear your existing request before reserving another unit of this equipment."
+                )
+
         return cleaned_data
 
 
