@@ -197,15 +197,21 @@ class BorrowReservationTests(TestCase):
 
         self.client.force_login(self.custodian)
 
-        # 1. Approve
-        response = self.client.get(reverse('custodian_approve', kwargs={'pk': res.pk}))
+        # 1. Approve (POST-only enforced)
+        get_response = self.client.get(reverse('custodian_approve', kwargs={'pk': res.pk}))
+        self.assertEqual(get_response.status_code, 405)
+
+        response = self.client.post(reverse('custodian_approve', kwargs={'pk': res.pk}))
         self.assertRedirects(response, reverse('custodian_queue'))
         res.refresh_from_db()
         self.assertEqual(res.status, BorrowReservation.Status.APPROVED)
 
-        # 2. Handover / Issue (deducts stock)
+        # 2. Handover / Issue (POST-only enforced, deducts stock atomically)
+        get_issue_resp = self.client.get(reverse('custodian_issue', kwargs={'pk': res.pk}))
+        self.assertEqual(get_issue_resp.status_code, 405)
+
         initial_stock = self.item.available_quantity
-        response = self.client.get(reverse('custodian_issue', kwargs={'pk': res.pk}))
+        response = self.client.post(reverse('custodian_issue', kwargs={'pk': res.pk}))
         self.assertRedirects(response, reverse('custodian_queue'))
         res.refresh_from_db()
         self.item.refresh_from_db()

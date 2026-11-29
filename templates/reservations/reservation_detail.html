@@ -165,16 +165,22 @@
                     <!-- Custodian workflow controls -->
                     {% if user.is_custodian_user %}
                         {% if reservation.status == 'PENDING' %}
-                            <a href="{% url 'custodian_approve' pk=reservation.pk %}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow transition">
-                                <i class="fa-solid fa-check mr-1"></i> Approve Request
-                            </a>
+                            <form method="post" action="{% url 'custodian_approve' pk=reservation.pk %}" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow transition">
+                                    <i class="fa-solid fa-check mr-1"></i> Approve Request
+                                </button>
+                            </form>
                             <a href="{% url 'custodian_reject' pk=reservation.pk %}" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-semibold transition">
                                 Reject
                             </a>
                         {% elif reservation.status == 'APPROVED' %}
-                            <a href="{% url 'custodian_issue' pk=reservation.pk %}" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow transition">
-                                <i class="fa-solid fa-hand-holding-hand mr-1"></i> Handover Hardware (Issue Loan)
-                            </a>
+                            <form method="post" action="{% url 'custodian_issue' pk=reservation.pk %}" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow transition">
+                                    <i class="fa-solid fa-hand-holding-hand mr-1"></i> Handover Hardware (Issue Loan)
+                                </button>
+                            </form>
                         {% elif reservation.status == 'ISSUED' %}
                             <a href="{% url 'custodian_return' pk=reservation.pk %}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow transition">
                                 <i class="fa-solid fa-rotate-left mr-1"></i> Process Return & Inspection
