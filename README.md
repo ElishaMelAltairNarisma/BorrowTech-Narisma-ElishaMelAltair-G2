@@ -3,11 +3,11 @@
 [![Django](https://img.shields.io/badge/Django-6.1-0C4B33?style=for-the-badge&logo=django&logoColor=white)](https://www.djangoproject.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-316192?style=for-the-badge&logo=postgresql&logoColor=white)](https://supabase.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Tests](https://img.shields.io/badge/Tests-35%20Passed-emerald?style=for-the-badge&logo=pytest&logoColor=white)]()
+[![Tests](https://img.shields.io/badge/Tests-41%20Passed-emerald?style=for-the-badge&logo=pytest&logoColor=white)]()
 
 **BorrowTech** is a web-based laboratory equipment borrowing and inventory management platform designed for university IT departments. It replaces manual paper logbooks by enabling IT students to check live hardware availability and submit digital reservations, while giving lab custodians an automated dashboard to manage approvals, track returns, and maintain an accurate asset audit trail.
 
-> **Project Phase:** IM2 Project Development 2 – Core Feature (Vertical Slice)  
+> **Project Phase:** IM2 Project Development 3 – Hardening of Core Features  
 > **Repository:** `BorrowTech-Narisma-ElishaMelAltair-G2`  
 > **Student:** Elisha Mel Altair Narisma  
 > **Section:** G2  
@@ -94,18 +94,50 @@ erDiagram
 
 ---
 
+## 🔒 Hardening & Security Enhancements (Project Development 3)
+
+In this hardening milestone, the system was reinforced for production reliability, strict access control, and data integrity:
+
+1. **State Mutation & Method Enforcement:**
+   - All state-altering endpoints (Approve, Reject, Issue Handover, Return Process, Cancel) are strictly locked to `@require_POST` with CSRF protection.
+   - Converted all client-facing action buttons from raw GET links to protected POST forms with Django CSRF tokens.
+
+2. **Concurrency Control & Atomic Operations:**
+   - Multi-step inventory changes (`custodian_issue_view` and `custodian_return_view`) are wrapped inside `transaction.atomic()`.
+   - Utilizes `select_for_update()` database row-level locking on equipment records during handover issuance to eliminate race conditions and guarantee stock never drops below zero.
+
+3. **Server-Side Validation & Business Rules:**
+   - Enforced database model constraints using `MinValueValidator(0)` for stock and `MinValueValidator(1)` for requested quantities.
+   - Implemented double-booking prevention in reservation form validation, blocking active loan conflicts for the same student and equipment.
+   - Enforces max 3 concurrent active items and 7-day loan window limits server-side.
+
+4. **Security & Access Control:**
+   - View-level role guards (`@student_required`, `@custodian_required`) and `@login_required` on all feature endpoints.
+   - Cross-user isolation: students cannot view, edit, or cancel other students' reservations (enforced with `get_object_or_404(BorrowReservation, pk=pk, borrower=request.user)`).
+   - Production security headers: `SESSION_COOKIE_HTTPONLY = True`, `CSRF_COOKIE_HTTPONLY = True`, `SECURE_BROWSER_XSS_FILTER = True`, `X_FRAME_OPTIONS = 'DENY'`.
+
+5. **Branded Custom Error Pages:**
+   - University-styled branded custom 404 (`templates/404.html`) and 500 (`templates/500.html`) error pages replace standard Django debug traces.
+   - Handled cleanly via `handler404` and `handler500` with graceful navigation back to safe application views.
+
+---
+
 ## 🌿 Git Branching Strategy & Workflow
 
 This project adheres to the Gitflow branching strategy with pull request merges:
 - **`main`**: Production-ready, stable releases only. Direct commits prohibited.
 - **`develop`**: Central integration branch.
-- **`feature/<name>`**: Individual feature branches merged into `develop` via non-fast-forward merge commits (`--no-ff`).
+- **`feature/*`**, **`fix/*`**, **`hardening/*`**, **`test/*`**: Dedicated work branches merged into `develop` via non-fast-forward merge commits (`--no-ff`).
 
-| Branch | Merged Into | PR Merge Commit | Features Included |
+| Branch | Merged Into | PR Merge Commit | Changes & Scope |
 | :--- | :--- | :--- | :--- |
 | **`feature/equipment-inventory`** | `develop` | `Merge pull request #1` | Equipment and Category data models, stock management, live catalog, and CRUD templates. |
 | **`feature/borrowing-reservations`** | `develop` | `Merge pull request #2` | End-to-end borrowing reservation flow, custodian approval queue, handover stock deduction, and return inspection. |
 | **`develop`** | `main` | `Merge pull request #3` | Project Development 2 Core Feature increment release and documentation. |
+| **`fix/post-only-and-state-transitions`** | `develop` | `Merge pull request #4` | Enforce `@require_POST` on state changes, add `transaction.atomic()` + `select_for_update()`, replace GET links with CSRF forms. |
+| **`hardening/validation-error-pages-and-security`** | `develop` | `Merge pull request #5` | Custom 404/500 templates and handlers, `MinValueValidator` constraints, double-booking validation, security headers. |
+| **`test/hardening-test-suite`** | `develop` | `Merge pull request #6` | 14 automated hardening tests covering validation, concurrency, security boundaries, POST rejection, and 404 safety. |
+| **`develop`** | `main` | `Merge pull request #7` | Project Development 3 Hardening Increment Release and completion report. |
 
 ---
 
@@ -170,25 +202,28 @@ Navigate to `http://127.0.0.1:8000/`.
 
 ---
 
-## 🧪 Automated Testing (35 Tests Passing)
+## 🧪 Automated Testing (41 Tests Passing)
 
-Execute the full automated test suite covering authentication, equipment inventory, and borrowing workflows:
+Execute the full automated test suite covering authentication, equipment inventory, borrowing workflows, and hardening security:
 ```bash
 python manage.py test
 ```
 
 Expected output:
 ```text
+Found 41 test(s).
 Creating test database for alias 'default'...
-...................................
+.........................................
 ----------------------------------------------------------------------
-Ran 35 tests in 1.45s
+Ran 41 tests in 119.431s
 
 OK
+Destroying test database for alias 'default'...
 ```
 
 ---
 
-## 📄 Implementation Report
-The official completion report is available in the repository at:  
-[`docs/BorrowTech-Narisma-ElishaMelAltair-G2-PD2.pdf`](docs/BorrowTech-Narisma-ElishaMelAltair-G2-PD2.pdf)
+## 📄 Implementation & Hardening Reports
+The official completion reports are available in the repository at:  
+- **PD3 Hardening Report:** [`docs/BorrowTech-Narisma-ElishaMelAltair-G2-PD3.pdf`](docs/BorrowTech-Narisma-ElishaMelAltair-G2-PD3.pdf)  
+- **PD2 Core Feature Report:** [`docs/BorrowTech-Narisma-ElishaMelAltair-G2-PD2.pdf`](docs/BorrowTech-Narisma-ElishaMelAltair-G2-PD2.pdf)
