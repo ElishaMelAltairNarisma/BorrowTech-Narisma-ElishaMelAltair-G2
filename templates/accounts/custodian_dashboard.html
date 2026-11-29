@@ -127,9 +127,12 @@
                                 </td>
                                 <td class="py-4 px-6 text-xs text-slate-600 max-w-xs line-clamp-2">{{ req.purpose }}</td>
                                 <td class="py-4 px-6 text-right space-x-2">
-                                    <a href="{% url 'custodian_approve' pk=req.pk %}" class="inline-block px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
-                                        <i class="fa-solid fa-check mr-1"></i> Approve
-                                    </a>
+                                    <form method="post" action="{% url 'custodian_approve' pk=req.pk %}" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+                                            <i class="fa-solid fa-check mr-1"></i> Approve
+                                        </button>
+                                    </form>
                                     <a href="{% url 'custodian_reject' pk=req.pk %}" class="inline-block px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 text-xs font-semibold transition">
                                         Reject
                                     </a>

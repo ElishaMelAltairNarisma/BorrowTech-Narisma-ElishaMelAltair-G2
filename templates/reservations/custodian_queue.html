@@ -109,16 +109,22 @@
                                     </a>
 
                                     {% if req.status == 'PENDING' %}
-                                        <a href="{% url 'custodian_approve' pk=req.pk %}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
-                                            Approve
-                                        </a>
+                                        <form method="post" action="{% url 'custodian_approve' pk=req.pk %}" class="inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+                                                Approve
+                                            </button>
+                                        </form>
                                         <a href="{% url 'custodian_reject' pk=req.pk %}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
                                             Reject
                                         </a>
                                     {% elif req.status == 'APPROVED' %}
-                                        <a href="{% url 'custodian_issue' pk=req.pk %}" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-sm transition">
-                                            Handover
-                                        </a>
+                                        <form method="post" action="{% url 'custodian_issue' pk=req.pk %}" class="inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-sm transition">
+                                                Handover
+                                            </button>
+                                        </form>
                                     {% elif req.status == 'ISSUED' %}
                                         <a href="{% url 'custodian_return' pk=req.pk %}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
                                             Return
