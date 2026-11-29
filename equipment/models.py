@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils.text import slugify
+from django.core.validators import MinValueValidator
 
 
 class Category(models.Model):
@@ -47,8 +48,16 @@ class Equipment(models.Model):
     )
     model_number = models.CharField(max_length=100, blank=True, null=True)
     description = models.TextField(help_text='Detailed specifications and included accessories')
-    total_quantity = models.PositiveIntegerField(default=1, verbose_name='Total Inventory Units')
-    available_quantity = models.PositiveIntegerField(default=1, verbose_name='Available Units for Borrowing')
+    total_quantity = models.PositiveIntegerField(
+        default=1,
+        validators=[MinValueValidator(1)],
+        verbose_name='Total Inventory Units'
+    )
+    available_quantity = models.PositiveIntegerField(
+        default=1,
+        validators=[MinValueValidator(0)],
+        verbose_name='Available Units for Borrowing'
+    )
     laboratory_room = models.CharField(
         max_length=100,
         default='Room 402 - IT Hardware Laboratory',

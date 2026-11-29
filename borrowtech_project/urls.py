@@ -14,6 +14,9 @@ urlpatterns = [
     path('reservations/', include('reservations.urls')),
 ]
 
+handler404 = 'accounts.views.custom_page_not_found_view'
+handler500 = 'accounts.views.custom_server_error_view'
+
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
