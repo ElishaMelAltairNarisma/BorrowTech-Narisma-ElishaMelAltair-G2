@@ -1,156 +1,253 @@
+
 {% extends 'base.html' %}
 
 {% block title %}{{ item.name }} - BorrowTech Equipment Details{% endblock %}
 
 {% block content %}
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-    <!-- Breadcrumb & Back -->
-    <div class="flex items-center justify-between">
-        <a href="{% url 'equipment_list' %}" class="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-blue-600 transition">
-            <i class="fa-solid fa-arrow-left mr-1.5"></i> Back to Equipment Catalog
+
+    <!-- Breadcrumb -->
+    <div class="flex items-center justify-between gap-3">
+        <a
+            href="{% url 'equipment_list' %}"
+            class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-blue-600 transition"
+        >
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Equipment Catalog
         </a>
-        <span class="text-xs font-mono text-slate-400">{{ item.asset_code }}</span>
+
+        <span class="text-xs font-mono text-slate-500">
+            {{ item.asset_code }}
+        </span>
     </div>
 
-    <!-- Main Detail Card -->
-    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xl overflow-hidden">
-        <!-- Header -->
-        <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 p-6 sm:p-8 text-white">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="text-xs font-mono font-bold text-cyan-300 bg-cyan-950 px-2.5 py-0.5 rounded border border-cyan-500/40">
+    <!-- Main Equipment Card -->
+    <section class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+
+        <!-- Equipment Header -->
+        <div class="p-5 sm:p-6 border-b border-slate-200">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 mb-3">
+
+                        <span class="text-xs font-mono font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md">
                             {{ item.asset_code }}
                         </span>
-                        <span class="text-xs text-slate-300 font-medium">
-                            <i class="fa-solid {{ item.category.icon }} text-blue-400 mr-1"></i> {{ item.category.name }}
+
+                        <span class="text-xs text-slate-500 flex items-center gap-1.5">
+                            <i class="fa-solid {{ item.category.icon }} text-blue-600"></i>
+                            {{ item.category.name }}
                         </span>
+
                     </div>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">{{ item.name }}</h1>
+
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900">
+                        {{ item.name }}
+                    </h1>
+
                     {% if item.model_number %}
-                        <p class="text-xs text-slate-400 mt-1">Model / Part No: <span class="text-slate-200 font-mono">{{ item.model_number }}</span></p>
+                        <p class="text-sm text-slate-500 mt-2">
+                            Model / Part Number:
+                            <span class="font-mono text-slate-700">
+                                {{ item.model_number }}
+                            </span>
+                        </p>
                     {% endif %}
                 </div>
 
-                <div class="flex items-center gap-3">
-                    <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold
-                        {% if item.status_display.color == 'emerald' %}
-                            bg-emerald-900 text-emerald-200 border border-emerald-500/40
-                        {% elif item.status_display.color == 'amber' %}
-                            bg-amber-900 text-amber-200 border border-amber-500/40
-                        {% else %}
-                            bg-rose-900 text-rose-200 border border-rose-500/40
-                        {% endif %}">
-                        {{ item.status_display.text }}
-                    </span>
-                </div>
+                <span class="w-fit text-xs font-medium px-3 py-1.5 rounded-md
+                    {% if item.status_display.color == 'emerald' %}
+                        bg-emerald-50 text-emerald-700
+                    {% elif item.status_display.color == 'amber' %}
+                        bg-amber-50 text-amber-700
+                    {% else %}
+                        bg-rose-50 text-rose-700
+                    {% endif %}">
+                    {{ item.status_display.text }}
+                </span>
+
             </div>
         </div>
 
-        <!-- Content Grid -->
-        <div class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-8">
-            <!-- Left: Description and Details (2 cols) -->
-            <div class="md:col-span-2 space-y-6">
-                <div>
-                    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-2">Technical Specifications & Overview</h2>
-                    <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                        {{ item.description }}
-                    </p>
-                </div>
+        <!-- Main Content -->
+        <div class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
 
-                <!-- Storage Location -->
-                <div>
-                    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">Laboratory Location</h2>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center space-x-3">
-                            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+            <!-- Left Column -->
+            <div class="md:col-span-2 space-y-6">
+
+                <!-- Description -->
+                <section>
+                    <h2 class="text-base font-semibold text-slate-900 mb-3">
+                        Technical Specifications & Overview
+                    </h2>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                        <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                            {{ item.description }}
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Laboratory Location -->
+                <section>
+                    <h2 class="text-base font-semibold text-slate-900 mb-3">
+                        Laboratory Location
+                    </h2>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                        <div class="flex items-center gap-3 p-4 border border-slate-200 rounded-lg">
+                            <div class="w-10 h-10 flex-shrink-0 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
                                 <i class="fa-solid fa-door-open"></i>
                             </div>
-                            <div>
-                                <span class="text-[11px] uppercase font-semibold text-slate-400 block">Assigned Room</span>
-                                <span class="text-xs sm:text-sm font-bold text-slate-800">{{ item.laboratory_room }}</span>
+
+                            <div class="min-w-0">
+                                <p class="text-xs text-slate-500">Assigned Room</p>
+                                <p class="text-sm font-medium text-slate-800 break-words">
+                                    {{ item.laboratory_room }}
+                                </p>
                             </div>
                         </div>
-                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center space-x-3">
-                            <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
+
+                        <div class="flex items-center gap-3 p-4 border border-slate-200 rounded-lg">
+                            <div class="w-10 h-10 flex-shrink-0 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
                                 <i class="fa-solid fa-box-archive"></i>
                             </div>
-                            <div>
-                                <span class="text-[11px] uppercase font-semibold text-slate-400 block">Locker / Cabinet</span>
-                                <span class="text-xs sm:text-sm font-bold text-slate-800">{{ item.storage_location }}</span>
+
+                            <div class="min-w-0">
+                                <p class="text-xs text-slate-500">Locker / Cabinet</p>
+                                <p class="text-sm font-medium text-slate-800 break-words">
+                                    {{ item.storage_location }}
+                                </p>
                             </div>
                         </div>
-                    </div>
-                </div>
 
-                <!-- Usage Policy -->
-                <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-xs space-y-1">
-                    <div class="font-bold flex items-center gap-1.5 text-blue-800">
-                        <i class="fa-solid fa-circle-info"></i> University Laboratory Borrowing Rules
                     </div>
-                    <p class="text-blue-900/80">
+                </section>
+
+                <!-- Borrowing Guidelines -->
+                <section class="bg-blue-50 border border-blue-100 rounded-lg p-4">
+                    <div class="flex items-center gap-2 text-blue-800 mb-2">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <h2 class="text-sm font-semibold">
+                            University Laboratory Borrowing Rules
+                        </h2>
+                    </div>
+
+                    <p class="text-sm text-blue-900 leading-relaxed">
                         Standard loan duration is 48 hours. Items must be returned in the same condition with all associated accessories intact. Custodians inspect gear upon return.
                     </p>
-                </div>
+                </section>
+
             </div>
 
-            <!-- Right: Stock & Action Panel (1 col) -->
-            <div class="space-y-6">
-                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-5">
-                    <h3 class="text-sm font-bold text-slate-900">Inventory Status</h3>
+            <!-- Right Column: Inventory -->
+            <aside>
+                <div class="border border-slate-200 rounded-lg p-5 space-y-5">
 
                     <div>
-                        <div class="flex items-center justify-between text-xs mb-1">
+                        <h2 class="text-base font-semibold text-slate-900">
+                            Inventory Status
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Current equipment stock information
+                        </p>
+                    </div>
+
+                    <!-- Available Stock -->
+                    <div>
+                        <div class="flex items-center justify-between gap-2 text-xs mb-2">
                             <span class="text-slate-500">Available Stock</span>
-                            <span class="font-bold text-slate-900 font-mono">{{ item.available_quantity }} / {{ item.total_quantity }} units</span>
+                            <strong class="font-mono text-slate-900">
+                                {{ item.available_quantity }}/{{ item.total_quantity }}
+                            </strong>
                         </div>
-                        <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
-                            <div class="bg-blue-600 h-2.5 rounded-full" style="width: {% widthratio item.available_quantity item.total_quantity 100 %}%"></div>
+
+                        <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                            <div
+                                class="bg-blue-600 h-2 rounded-full"
+                                style="width: {% widthratio item.available_quantity item.total_quantity 100 %}%"
+                            ></div>
                         </div>
                     </div>
 
-                    <div class="pt-3 border-t border-slate-200 space-y-2 text-xs">
-                        <div class="flex justify-between">
-                            <span class="text-slate-500">Equipment Condition:</span>
-                            <span class="font-semibold text-slate-800">{{ item.get_condition_display }}</span>
+                    <!-- Equipment Information -->
+                    <div class="border-t border-slate-200 pt-4 space-y-3">
+
+                        <div class="flex flex-col gap-1">
+                            <span class="text-xs text-slate-500">Equipment Condition</span>
+                            <span class="text-sm font-medium text-slate-800">
+                                {{ item.get_condition_display }}
+                            </span>
                         </div>
-                        <div class="flex justify-between">
-                            <span class="text-slate-500">Inventory Registered:</span>
-                            <span class="text-slate-700">{{ item.created_at|date:"M d, Y" }}</span>
+
+                        <div class="flex flex-col gap-1">
+                            <span class="text-xs text-slate-500">Inventory Registered</span>
+                            <span class="text-sm text-slate-700">
+                                {{ item.created_at|date:"M d, Y" }}
+                            </span>
                         </div>
-                        <div class="flex justify-between">
-                            <span class="text-slate-500">Last Audit Check:</span>
-                            <span class="text-slate-700">{{ item.updated_at|date:"M d, Y" }}</span>
+
+                        <div class="flex flex-col gap-1">
+                            <span class="text-xs text-slate-500">Last Audit Check</span>
+                            <span class="text-sm text-slate-700">
+                                {{ item.updated_at|date:"M d, Y" }}
+                            </span>
                         </div>
+
                     </div>
 
-                    <!-- Main CTA -->
-                    <div class="pt-4 border-t border-slate-200 space-y-2">
+                    <!-- Reservation and Custodian Actions -->
+                    <div class="border-t border-slate-200 pt-4 space-y-3">
+
                         {% if item.is_available %}
-                            <a href="/reservations/create/?equipment={{ item.pk }}" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-center text-sm shadow-md transition flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-calendar-check"></i> Submit Reservation Request
+                            <a
+                                href="/reservations/create/?equipment={{ item.pk }}"
+                                class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition"
+                            >
+                                <i class="fa-solid fa-calendar-check"></i>
+                                Submit Reservation
                             </a>
                         {% else %}
-                            <button disabled class="w-full py-3 px-4 rounded-xl bg-slate-200 text-slate-400 font-semibold text-center text-sm cursor-not-allowed">
+                            <button
+                                disabled
+                                class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-slate-100 text-slate-400 text-sm font-medium cursor-not-allowed"
+                            >
+                                <i class="fa-solid fa-ban"></i>
                                 Currently Unavailable
                             </button>
                         {% endif %}
 
-                        <!-- Custodian Controls -->
                         {% if user.is_custodian_user %}
-                            <div class="pt-2 flex items-center gap-2">
-                                <a href="{% url 'equipment_update' pk=item.pk %}" class="flex-grow py-2.5 px-3 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-800 text-xs font-semibold text-center transition">
-                                    <i class="fa-solid fa-pen-to-square mr-1"></i> Edit Asset
+                            <div class="grid grid-cols-2 gap-2">
+
+                                <a
+                                    href="{% url 'equipment_update' pk=item.pk %}"
+                                    class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition"
+                                >
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                    Edit Asset
                                 </a>
-                                <a href="{% url 'equipment_delete' pk=item.pk %}" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition" title="Delete Equipment">
+
+                                <a
+                                    href="{% url 'equipment_delete' pk=item.pk %}"
+                                    class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition"
+                                >
                                     <i class="fa-solid fa-trash"></i>
+                                    Delete
                                 </a>
+
                             </div>
                         {% endif %}
+
                     </div>
+
                 </div>
-            </div>
+            </aside>
+
         </div>
-    </div>
+    </section>
+
 </div>
 {% endblock %}
