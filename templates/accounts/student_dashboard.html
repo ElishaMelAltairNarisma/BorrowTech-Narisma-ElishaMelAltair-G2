@@ -1,217 +1,351 @@
+
 {% extends 'base.html' %}
 
 {% block title %}IT Student Dashboard - BorrowTech{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-    <!-- Header Greeting Banner -->
-    <div class="rounded-3xl bg-blue-900 p-6 sm:p-8 text-white shadow-xl border border-blue-950">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div class="flex items-center space-x-4">
-                <img src="{{ user.avatar_url }}" alt="{{ user.username }}" class="w-16 h-16 rounded-2xl border-2 border-cyan-400 shadow-md object-cover">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-950 text-cyan-300 border border-cyan-500/40">
-                            <i class="fa-solid fa-graduation-cap mr-1"></i> IT Student Portal
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+    <!-- Welcome Section -->
+    <section class="bg-white border border-slate-200 rounded-xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div class="flex items-center gap-4 min-w-0">
+                <img
+                    src="{{ user.avatar_url }}"
+                    alt="{{ user.username }}"
+                    class="w-14 h-14 rounded-full object-cover border border-slate-200"
+                >
+
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md">
+                            IT Student Portal
                         </span>
-                        <span class="text-xs text-slate-400 font-mono">{{ user.student_id|default:"ID Not Set" }}</span>
+                        <span class="text-xs text-slate-500">
+                            {{ user.student_id|default:"ID Not Set" }}
+                        </span>
                     </div>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold mt-1 text-white">
+
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900 truncate">
                         Welcome, {{ user.get_full_name|default:user.username }}!
                     </h1>
-                    <p class="text-xs sm:text-sm text-slate-300 mt-1">
+
+                    <p class="text-sm text-slate-500 mt-1">
                         {{ user.department }} &bull; {{ user.year_level }}
                     </p>
                 </div>
             </div>
 
-            <!-- Quick Action -->
-            <div class="flex items-center gap-3">
-                <a href="{% url 'profile' %}" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition flex items-center gap-2">
-                    <i class="fa-solid fa-user-pen"></i> Edit Profile
+            <div class="flex flex-col sm:flex-row gap-2">
+                <a
+                    href="{% url 'profile' %}"
+                    class="inline-flex justify-center items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition"
+                >
+                    <i class="fa-solid fa-user-pen"></i>
+                    Edit Profile
                 </a>
-                <a href="#hardware-catalog" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-md transition flex items-center gap-2">
-                    <i class="fa-solid fa-magnifying-glass"></i> Browse Hardware
+
+                <a
+                    href="#hardware-catalog"
+                    class="inline-flex justify-center items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"
+                >
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    Browse Hardware
                 </a>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- Student Metric Overview Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm flex items-center justify-between">
-            <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active Loans</p>
-                <p class="text-2xl font-bold text-slate-900 mt-1">{{ active_loans_count }} Item{{ active_loans_count|pluralize }}</p>
-                <p class="text-xs text-purple-600 font-medium mt-1">Checked out to you</p>
-            </div>
-            <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl">
-                <i class="fa-solid fa-boxes-packing"></i>
-            </div>
+    <!-- Dashboard Overview -->
+    <section>
+        <div class="mb-3">
+            <h2 class="text-base font-semibold text-slate-900">Overview</h2>
+            <p class="text-sm text-slate-500">A summary of your laboratory borrowing activity.</p>
         </div>
 
-        <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm flex items-center justify-between">
-            <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pending Requests</p>
-                <p class="text-2xl font-bold text-slate-900 mt-1">{{ pending_count }} Request{{ pending_count|pluralize }}</p>
-                <p class="text-xs text-amber-600 font-medium mt-1">Awaiting Lab Custodian</p>
-            </div>
-            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
-                <i class="fa-solid fa-clock-rotate-left"></i>
-            </div>
-        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
 
-        <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm flex items-center justify-between">
-            <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Borrowing Quota</p>
-                <p class="text-2xl font-bold text-slate-900 mt-1">{{ quota_left }} Left</p>
-                <p class="text-xs text-slate-500 font-medium mt-1">Max 3 concurrent items</p>
+            <!-- Active Loans -->
+            <div class="bg-white border border-slate-200 rounded-xl p-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-slate-500">Active Loans</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-2">
+                            {{ active_loans_count }}
+                        </p>
+                        <p class="text-xs text-slate-500 mt-1">Items checked out to you</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                        <i class="fa-solid fa-boxes-packing"></i>
+                    </div>
+                </div>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
-                <i class="fa-solid fa-circle-check"></i>
-            </div>
-        </div>
 
-        <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm flex items-center justify-between">
-            <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Account Standing</p>
-                <p class="text-2xl font-bold text-emerald-600 mt-1">Clear</p>
-                <p class="text-xs text-slate-500 font-medium mt-1">No overdue laboratory fines</p>
+            <!-- Pending Requests -->
+            <div class="bg-white border border-slate-200 rounded-xl p-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-slate-500">Pending Requests</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-2">
+                            {{ pending_count }}
+                        </p>
+                        <p class="text-xs text-slate-500 mt-1">Awaiting custodian approval</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                </div>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
-                <i class="fa-solid fa-shield-heart"></i>
-            </div>
-        </div>
-    </div>
 
-    <!-- Active Reservations & Borrowing History -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div class="p-6 border-b border-slate-100 flex items-center justify-between">
-            <div>
-                <h2 class="text-lg font-bold text-slate-900">My Equipment Reservations & Loans</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Track your active lab hardware checkouts and approval statuses</p>
+            <!-- Borrowing Quota -->
+            <div class="bg-white border border-slate-200 rounded-xl p-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-slate-500">Borrowing Quota</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-2">
+                            {{ quota_left }}
+                        </p>
+                        <p class="text-xs text-slate-500 mt-1">Available slots · Maximum 3 items</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                </div>
             </div>
-            <a href="{% url 'my_reservations' %}" class="text-xs font-semibold text-blue-600 hover:text-blue-800 transition flex items-center gap-1">
-                View All <i class="fa-solid fa-arrow-right text-[10px]"></i>
+
+            <!-- Account Standing -->
+            <div class="bg-white border border-slate-200 rounded-xl p-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-slate-500">Account Standing</p>
+                        <p class="text-2xl font-bold text-emerald-600 mt-2">Clear</p>
+                        <p class="text-xs text-slate-500 mt-1">No overdue laboratory fines</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Reservations and Loans -->
+    <section class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h2 class="text-base font-semibold text-slate-900">
+                    My Equipment Reservations & Loans
+                </h2>
+                <p class="text-sm text-slate-500 mt-1">
+                    Monitor your equipment requests and borrowing status.
+                </p>
+            </div>
+
+            <a
+                href="{% url 'my_reservations' %}"
+                class="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700"
+            >
+                View All
+                <i class="fa-solid fa-arrow-right text-xs"></i>
             </a>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm">
+            <table class="w-full text-left text-sm whitespace-nowrap">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200/80 text-xs font-semibold uppercase text-slate-500 tracking-wider">
-                        <th class="py-3 px-6">Reservation ID</th>
-                        <th class="py-3 px-6">Equipment Item</th>
-                        <th class="py-3 px-6">Quantity</th>
-                        <th class="py-3 px-6">Due Date / Status</th>
-                        <th class="py-3 px-6 text-right">Action</th>
+                    <tr class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                        <th class="py-3 px-5 font-semibold">Reservation ID</th>
+                        <th class="py-3 px-5 font-semibold">Equipment Item</th>
+                        <th class="py-3 px-5 font-semibold">Quantity</th>
+                        <th class="py-3 px-5 font-semibold">Due Date / Status</th>
+                        <th class="py-3 px-5 font-semibold text-right">Action</th>
                     </tr>
                 </thead>
+
                 <tbody class="divide-y divide-slate-100">
                     {% if active_reservations %}
                         {% for res in active_reservations %}
-                            <tr class="hover:bg-slate-50/80 transition">
-                                <td class="py-4 px-6 font-mono text-xs font-bold text-slate-800">
-                                    <a href="{% url 'reservation_detail' pk=res.pk %}" class="text-blue-600 hover:underline">{{ res.reservation_code }}</a>
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="py-4 px-5 font-medium text-blue-600">
+                                    <a href="{% url 'reservation_detail' pk=res.pk %}" class="hover:underline">
+                                        {{ res.reservation_code }}
+                                    </a>
                                 </td>
-                                <td class="py-4 px-6 font-medium text-slate-900">{{ res.equipment.name }}</td>
-                                <td class="py-4 px-6 text-slate-600 font-mono text-xs">{{ res.quantity }} unit(s)</td>
-                                <td class="py-4 px-6">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ res.status_badge.bg }} {{ res.status_badge.text_color }} border {{ res.status_badge.border }}">
+
+                                <td class="py-4 px-5 font-medium text-slate-900">
+                                    {{ res.equipment.name }}
+                                </td>
+
+                                <td class="py-4 px-5 text-slate-600">
+                                    {{ res.quantity }} unit(s)
+                                </td>
+
+                                <td class="py-4 px-5">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium {{ res.status_badge.bg }} {{ res.status_badge.text_color }} border {{ res.status_badge.border }}">
                                         {{ res.status_badge.text }}
                                     </span>
-                                    <span class="block text-[11px] text-slate-500 mt-0.5">Due: {{ res.expected_return_date|date:"M d, Y" }}</span>
+                                    <span class="block text-xs text-slate-500 mt-1">
+                                        Due: {{ res.expected_return_date|date:"M d, Y" }}
+                                    </span>
                                 </td>
-                                <td class="py-4 px-6 text-right">
-                                    <a href="{% url 'reservation_detail' pk=res.pk %}" class="text-xs font-medium text-blue-600 hover:text-blue-800 transition">
-                                        <i class="fa-solid fa-file-lines mr-1"></i> Pass
+
+                                <td class="py-4 px-5 text-right">
+                                    <a
+                                        href="{% url 'reservation_detail' pk=res.pk %}"
+                                        class="text-sm font-medium text-blue-600 hover:text-blue-700"
+                                    >
+                                        View Pass
                                     </a>
                                 </td>
                             </tr>
                         {% endfor %}
                     {% else %}
                         <tr>
-                            <td colspan="5" class="py-8 text-center text-xs text-slate-500">
-                                You do not have any active equipment loans or reservations yet.
-                                <a href="{% url 'equipment_list' %}" class="text-blue-600 font-medium ml-1">Browse catalog</a> to reserve items.
+                            <td colspan="5" class="py-10 px-5 text-center">
+                                <div class="text-slate-400 mb-2">
+                                    <i class="fa-solid fa-box-open text-2xl"></i>
+                                </div>
+                                <p class="text-sm font-medium text-slate-700">
+                                    No active reservations or loans
+                                </p>
+                                <p class="text-xs text-slate-500 mt-1">
+                                    Browse the equipment catalog to reserve an item.
+                                </p>
+                                <a
+                                    href="{% url 'equipment_list' %}"
+                                    class="inline-block mt-3 text-sm font-medium text-blue-600 hover:text-blue-700"
+                                >
+                                    Browse Equipment
+                                </a>
                             </td>
                         </tr>
                     {% endif %}
                 </tbody>
             </table>
         </div>
-    </div>
+    </section>
 
-    <!-- Live Laboratory Hardware Availability Catalog -->
-    <div id="hardware-catalog" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-8">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <!-- Equipment Catalog -->
+    <section id="hardware-catalog" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-                <h2 class="text-lg sm:text-xl font-bold text-slate-900">Live Hardware Availability</h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Real-time availability of University IT laboratory equipment</p>
+                <h2 class="text-base font-semibold text-slate-900">
+                    Live Hardware Availability
+                </h2>
+                <p class="text-sm text-slate-500 mt-1">
+                    Check the availability of university IT laboratory equipment.
+                </p>
             </div>
-            <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Verified Inventory
-                </span>
-            </div>
+
+            <span class="inline-flex items-center gap-2 w-fit text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-md">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Verified Inventory
+            </span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
             {% for item in equipment_list %}
-                <div class="p-5 rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-md transition bg-gradient-to-b from-white to-slate-50/50 flex flex-col justify-between">
+                <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-blue-300 transition flex flex-col justify-between">
+
                     <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="font-mono text-[11px] text-blue-600 font-bold bg-blue-50 px-2 py-0.5 rounded border border-blue-100">{{ item.asset_code }}</span>
-                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="font-mono text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded-md">
+                                {{ item.asset_code }}
+                            </span>
+
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-md
                                 {% if item.status_display.color == 'emerald' %}
-                                    bg-emerald-50 text-emerald-700 border border-emerald-200
+                                    bg-emerald-50 text-emerald-700
                                 {% elif item.status_display.color == 'amber' %}
-                                    bg-amber-50 text-amber-700 border border-amber-200
+                                    bg-amber-50 text-amber-700
                                 {% else %}
-                                    bg-rose-50 text-rose-700 border border-rose-200
+                                    bg-rose-50 text-rose-700
                                 {% endif %}">
                                 {{ item.status_display.text }}
                             </span>
                         </div>
-                        <h3 class="font-bold text-slate-900 text-base mb-1">
-                            <a href="{% url 'equipment_detail' pk=item.pk %}" class="hover:text-blue-600 transition">{{ item.name }}</a>
+
+                        <h3 class="font-semibold text-slate-900">
+                            <a
+                                href="{% url 'equipment_detail' pk=item.pk %}"
+                                class="hover:text-blue-600 transition"
+                            >
+                                {{ item.name }}
+                            </a>
                         </h3>
-                        <p class="text-xs text-slate-500 mb-4">{{ item.category.name }}</p>
+
+                        <p class="text-sm text-slate-500 mt-1">
+                            {{ item.category.name }}
+                        </p>
                     </div>
 
-                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <span class="text-xs text-slate-500">Available:</span>
-                            <span class="text-sm font-bold text-slate-800 ml-1">{{ item.available_quantity }} / {{ item.total_quantity }}</span>
+                            <p class="text-xs text-slate-500">Available Quantity</p>
+                            <p class="text-sm font-semibold text-slate-900 mt-1">
+                                {{ item.available_quantity }} / {{ item.total_quantity }}
+                            </p>
                         </div>
+
                         {% if item.is_available %}
-                            <a href="{% url 'reservation_create' %}?equipment={{ item.pk }}" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
-                                <i class="fa-solid fa-plus mr-1"></i> Reserve
+                            <a
+                                href="{% url 'reservation_create' %}?equipment={{ item.pk }}"
+                                class="inline-flex justify-center items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"
+                            >
+                                <i class="fa-solid fa-plus text-xs"></i>
+                                Reserve
                             </a>
                         {% else %}
-                            <button disabled class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-400 text-xs font-semibold cursor-not-allowed">
+                            <button
+                                disabled
+                                class="px-4 py-2 rounded-lg bg-slate-100 text-slate-400 text-sm font-medium cursor-not-allowed"
+                            >
                                 Out of Stock
                             </button>
                         {% endif %}
                     </div>
                 </div>
+            {% empty %}
+                <div class="col-span-full bg-white border border-slate-200 rounded-xl p-8 text-center">
+                    <i class="fa-solid fa-box-open text-2xl text-slate-400"></i>
+                    <p class="text-sm font-medium text-slate-700 mt-3">
+                        No equipment available
+                    </p>
+                    <p class="text-xs text-slate-500 mt-1">
+                        There are currently no equipment items in the catalog.
+                    </p>
+                </div>
             {% endfor %}
         </div>
-    </div>
+    </section>
 
-    <!-- Lab Rules Card -->
-    <div class="p-6 rounded-2xl bg-blue-50 border border-blue-200 text-blue-950">
-        <div class="flex items-start space-x-3">
-            <i class="fa-solid fa-circle-info text-blue-600 text-xl mt-0.5"></i>
+    <!-- Laboratory Guidelines -->
+    <section class="bg-blue-50 border border-blue-100 rounded-xl p-5">
+        <div class="flex items-start gap-3">
+            <div class="text-blue-600 mt-0.5">
+                <i class="fa-solid fa-circle-info text-lg"></i>
+            </div>
+
             <div>
-                <h3 class="font-bold text-sm">BorrowTech University IT Laboratory Guidelines</h3>
-                <ul class="text-xs text-blue-900/80 mt-1 space-y-1 list-disc list-inside">
-                    <li>All equipment must be returned within 48 hours unless granted a capstone project extension.</li>
-                    <li>Inspect all components (breadboards, jumper cables, power adapters) before leaving the laboratory counter.</li>
-                    <li>Custodians must physically verify item condition upon return to update your digital clearance.</li>
+                <h3 class="text-sm font-semibold text-slate-900">
+                    BorrowTech Laboratory Guidelines
+                </h3>
+
+                <ul class="text-sm text-slate-600 mt-2 space-y-2 list-disc list-inside">
+                    <li>
+                        All equipment must be returned within 48 hours unless granted a capstone project extension.
+                    </li>
+                    <li>
+                        Inspect all components (breadboards, jumper cables, power adapters) before leaving the laboratory counter.
+                    </li>
+                    <li>
+                        Custodians must physically verify item condition upon return to update your digital clearance.
+                    </li>
                 </ul>
             </div>
         </div>
-    </div>
+    </section>
+
 </div>
 {% endblock %}
