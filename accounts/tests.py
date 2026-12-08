@@ -206,7 +206,7 @@ class RoleBasedDashboardAccessTests(TestCase):
         self.client.force_login(self.custodian)
         response = self.client.get(reverse('custodian_dashboard'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Laboratory Custodian Console')
+        self.assertContains(response, 'Custodian Management Console')
 
     def test_custodian_cannot_access_student_dashboard(self):
         """Custodian typing Student Dashboard URL must be redirected to Custodian Dashboard."""
